@@ -1,3 +1,4 @@
+
 name: Build APK
 on: workflow_dispatch
 jobs:
@@ -16,17 +17,11 @@ jobs:
         run: |
           unzip -q quran_khatma.zip
           cd quran_khatma
-          FONT=$(ls ../UthmanicHafs.* 2>/dev/null | head -1)
-          if [ -n "$FONT" ]; then
-            EXT="${FONT##*.}"
-            mkdir -p assets/fonts
-            cp "$FONT" "assets/fonts/UthmanicHafs.$EXT"
-            printf '  fonts:\n    - family: UthmanicHafs\n      fonts:\n        - asset: assets/fonts/UthmanicHafs.%s\n' "$EXT" >> pubspec.yaml
-          fi
-          flutter create --platforms=android .
+          flutter create . --platforms=android --org com.example
           flutter pub get
           flutter build apk --release
       - uses: actions/upload-artifact@v4
         with:
           name: apk
-          path: quran_khatma/build/app/outputs/flutter-apk/app-release.apk
+          path: "**/*.apk"
+          if-no-files-found: error
